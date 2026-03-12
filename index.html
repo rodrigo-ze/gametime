@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Timer de Jogadores</title>
+
+<style>
+
+html,body{
+overscroll-behavior:none;
+}
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+background:#222;
+color:white;
+font-family:Arial;
+}
+
+/* VIEWPORT */
+
+#viewport{
+width:100vw;
+height:100dvh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:1vmin;
+}
+
+/* APP */
+
+#app{
+width:98vw;
+height:98dvh;
+display:flex;
+flex-direction:column;
+}
+
+/* SETUP */
+
+#setup{
+padding:2vmin;
+text-align:center;
+overflow:auto;
+}
+
+#playerCount{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:1vmin;
+}
+
+#playerCount button{
+width:5vmin;
+height:5vmin;
+font-size:3vmin;
+}
+
+button{
+background:#7ec8ff;
+border:none;
+border-radius:1vmin;
+cursor:pointer;
+margin:1px;
+font-size:2vmin;
+}
+
+/* TURNO ATIVO */
+
+.turnActive{
+color:thistle;
+background-color:magenta;
+border:0.4vmin solid thistle;
+font-weight:bold;
+}
+
+/* CONFIG JOGADOR */
+
+#colorSelectors{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:2vmin;
+margin-top:2vmin;
+}
+
+.playerSetup{
+flex:1 1 22vmin;
+display:flex;
+flex-direction:column;
+align-items:center;
+}
+
+.playerSetup input{
+width:90%;
+font-size:2vmin;
+margin-bottom:1vmin;
+text-align:center;
+}
+
+/* GRID CORES */
+
+.colors{
+display:grid;
+grid-template-columns:repeat(6,1fr);
+gap:0.5vmin;
+justify-items:center;
+}
+
+.colorChoice{
+width:3.5vmin;
+height:3.5vmin;
+border:0.3vmin solid white;
+cursor:pointer;
+}
+
+.selectedColor{
+outline:0.5vmin solid yellow;
+}
+
+/* GAME */
+
+#game{
+display:none;
+flex:1;
+min-height:0;
+}
+
+#layout{
+display:flex;
+width:100%;
+height:100%;
+}
+
+/* MENU */
+
+#menu{
+width:7vmin;
+background:#111;
+display:flex;
+flex-direction:column;
+}
+
+.menuButton{
+flex:1;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.menuButton span{
+transform:rotate(-90deg);
+font-size:2.5vmin;
+}
+
+/* PLAYERS GRID */
+
+#players{
+
+flex:1;
+display:grid;
+
+grid-template-columns:repeat(auto-fit,minmax(min(26vmin,30vw),1fr));
+grid-auto-rows:minmax(20vmin,1fr);
+
+gap:1vmin;
+padding:1vmin;
+
+overflow:auto;
+
+}
+
+/* PLAYER */
+
+.player{
+
+display:flex;
+flex-direction:column;
+
+align-items:center;
+justify-content:center;
+
+padding:1vmin;
+
+border:0.6vmin solid black;
+
+cursor:pointer;
+transition:transform 0.1s;
+
+}
+
+.player:active{
+transform:scale(0.97);
+}
+
+/* PLAYER ATIVO */
+
+.playerActive{
+
+border:0.6vmin solid magenta;
+box-shadow:0 0 1.5vmin magenta;
+
+}
+
+/* TIMER */
+
+.timer{
+font-size:3vmin;
+margin-top:1vmin;
+}
+
+/* BOTÃO PRINCIPAL */
+
+.mainButton{
+width:10vmin;
+height:10vmin;
+font-size:2vmin;
+margin-top:1vmin;
+}
+
+/* PV */
+
+.points{
+margin-top:1vmin;
+display:flex;
+gap:1vmin;
+}
+
+.points input{
+width:7vmin;
+font-size:2vmin;
+}
+
+/* RESULTADO */
+
+.result{
+margin-top:1vmin;
+font-size:2vmin;
+}
+
+/* RELATÓRIO */
+
+#reportOverlay{
+position:fixed;
+top:0;
+left:0;
+width:100vw;
+height:100dvh;
+background:rgba(0,0,0,0.85);
+display:none;
+justify-content:center;
+align-items:center;
+padding:3vmin;
+}
+
+#reportBox{
+background:#111;
+width:90vw;
+max-height:80dvh;
+border:0.4vmin solid silver;
+padding:2vmin;
+display:flex;
+flex-direction:column;
+}
+
+#reportText{
+white-space:pre-line;
+overflow-y:auto;
+flex:1;
+margin-bottom:2vmin;
+}
+
+/* TELAS VERTICAIS */
+
+@media (max-aspect-ratio:1/1){
+
+#layout{
+flex-direction:column;
+}
+
+#menu{
+width:100%;
+height:7vmin;
+flex-direction:row;
+}
+
+.menuButton span{
+transform:none;
+font-size:2vmin;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="viewport">
+<div id="app">
+
+<div id="setup">
+
+<h2>Timer de Jogadores</h2>
+
+<div id="playerCount">
+
+<button onclick="changePlayers(-1)">−</button>
+
+<input id="numPlayers" type="number" min="1" max="12" value="4">
+
+<button onclick="changePlayers(1)">+</button>
+
+</div>
+
+<br>
+
+<label>
+<input type="checkbox" id="circular">
+Rodadas circulares automáticas
+</label>
+
+<div id="colorSelectors"></div>
+
+<br>
+
+<button onclick="startGame()">Iniciar Partida</button>
+
+</div>
+
+<div id="game">
+
+<div id="layout">
+
+<div id="menu">
+
+<button class="menuButton" onclick="toggleFullscreen()">
+<span>Tela</span>
+</button>
+
+<button class="menuButton" onclick="showReport()">
+<span>Relatório</span>
+</button>
+
+<button class="menuButton" onclick="finishGame()">
+<span>Finalizar</span>
+</button>
+
+<button class="menuButton" onclick="restartGame()">
+<span>Reiniciar</span>
+</button>
+
+</div>
+
+<div id="players"></div>
+
+</div>
+</div>
+</div>
+</div>
+
+<div id="reportOverlay">
+
+<div id="reportBox">
+
+<div id="reportText"></div>
+
+<button onclick="closeReport()">Fechar</button>
+
+</div>
+
+</div>
+
+<script>
+
+const colors=[
+"blue","green","red","yellow",
+"orange","pink","black","white",
+"gray","brown","purple","teal","cyan"
+]
+
+let players=[]
+let circular=false
+let current=null
+
+function changePlayers(v){
+
+let input=document.getElementById("numPlayers")
+
+let n=parseInt(input.value)+v
+
+if(n<1)n=1
+if(n>12)n=12
+
+input.value=n
+
+createColorSelectors()
+
+}
+
+function createColorSelectors(){
+
+let div=document.getElementById("colorSelectors")
+
+div.innerHTML=""
+
+let num=parseInt(document.getElementById("numPlayers").value)
+
+for(let i=0;i<num;i++){
+
+let container=document.createElement("div")
+
+container.className="playerSetup"
+
+container.innerHTML=`
+<input id="name${i}" value="Jogador ${i+1}">
+<div class="colors"></div>
+`
+
+let grid=container.querySelector(".colors")
+
+colors.forEach(c=>{
+
+let b=document.createElement("div")
+
+b.className="colorChoice"
+b.style.background=c
+
+if(colors[i]==c) b.classList.add("selectedColor")
+
+b.onclick=()=>{
+
+grid.querySelectorAll(".colorChoice").forEach(x=>x.classList.remove("selectedColor"))
+
+b.classList.add("selectedColor")
+
+}
+
+grid.appendChild(b)
+
+})
+
+div.appendChild(container)
+
+}
+
+}
+
+document.getElementById("numPlayers").onchange=createColorSelectors
+
+createColorSelectors()
+
+restoreSetup()
+
+function getSelectedColor(container){
+return container.querySelector(".selectedColor").style.background
+}
+
+function startGame(){
+
+let num=parseInt(document.getElementById("numPlayers").value)
+
+circular=document.getElementById("circular").checked
+
+let containers=document.querySelectorAll(".playerSetup")
+
+players=[]
+
+for(let i=0;i<num;i++){
+
+players.push({
+
+id:i,
+name:document.getElementById("name"+i).value,
+color:getSelectedColor(containers[i]),
+time:0,
+running:false,
+points:0
+
+})
+
+}
+
+document.getElementById("setup").style.display="none"
+document.getElementById("game").style.display="flex"
+
+createPlayers()
+
+setInterval(updateTimers,1000)
+
+}
+
+function createPlayers(){
+
+let area=document.getElementById("players")
+
+area.innerHTML=""
+
+players.forEach(p=>{
+
+let div=document.createElement("div")
+
+div.className="player"
+div.onclick=()=>toggle(p.id)
+
+div.style.background=p.color
+
+div.style.color=(p.color=="black"||p.color=="blue"||p.color=="green"||p.color=="red")?"white":"black"
+
+div.innerHTML=`
+
+<h3>${p.name}</h3>
+
+<div class="timer" id="timer${p.id}">
+00h00m00s
+</div>
+
+<button class="mainButton" id="btn${p.id}" onclick="event.stopPropagation();toggle(${p.id})">
+Iniciar<br>turno
+</button>
+
+<div class="points">
+PV
+<input type="number" id="pv${p.id}" value="0">
+</div>
+
+<button onclick="event.stopPropagation();editTime(${p.id})">Editar tempo</button>
+
+<div class="result" id="result${p.id}"></div>
+
+`
+
+area.appendChild(div)
+
+})
+
+}
+
+function toggle(id){
+
+let p=players[id]
+let playerDiv=document.querySelectorAll(".player")[id]
+
+if(!p.running){
+
+if(current!==null){
+
+players[current].running=false
+
+let prevBtn=document.getElementById("btn"+current)
+let prevDiv=document.querySelectorAll(".player")[current]
+
+prevBtn.innerHTML="Iniciar<br>turno"
+prevBtn.classList.remove("turnActive")
+prevDiv.classList.remove("playerActive")
+
+}
+
+p.running=true
+current=id
+
+let btn=document.getElementById("btn"+id)
+
+btn.innerHTML="Encerrar<br>turno"
+btn.classList.add("turnActive")
+
+playerDiv.classList.add("playerActive")
+
+}else{
+
+p.running=false
+
+let btn=document.getElementById("btn"+id)
+
+btn.innerHTML="Iniciar<br>turno"
+btn.classList.remove("turnActive")
+
+playerDiv.classList.remove("playerActive")
+
+if(circular){
+
+let next=(id+1)%players.length
+toggle(next)
+
+}
+
+}
+
+}
+
+function updateTimers(){
+
+players.forEach(p=>{
+
+if(p.running){
+
+p.time++
+
+document.getElementById("timer"+p.id).innerText=format(p.time)
+
+}
+
+})
+
+}
+
+function format(s){
+
+let h=Math.floor(s/3600)
+let m=Math.floor((s%3600)/60)
+let sec=s%60
+
+return String(h).padStart(2,"0")+"h"+
+String(m).padStart(2,"0")+"m"+
+String(sec).padStart(2,"0")+"s"
+
+}
+
+function editTime(id){
+
+let val=prompt("Tempo em segundos:",players[id].time)
+
+if(val!==null){
+
+players[id].time=parseInt(val)
+
+document.getElementById("timer"+id).innerText=format(players[id].time)
+
+}
+
+}
+
+function finishGame(){
+
+players.forEach(p=>{
+
+p.points=parseInt(document.getElementById("pv"+p.id).value)
+
+let hours=p.time/3600
+
+let rate=hours>0?(p.points/hours).toFixed(2):0
+
+document.getElementById("result"+p.id).innerText="PV/h "+rate
+
+})
+
+}
+
+function showReport(){
+
+let txt="RELATÓRIO DA PARTIDA\n\n"
+
+players.forEach(p=>{
+
+p.points=parseInt(document.getElementById("pv"+p.id).value)
+
+let hours=p.time/3600
+
+let rate=hours>0?(p.points/hours).toFixed(2):0
+
+txt+=`
+${p.name}
+Cor: ${p.color}
+Tempo: ${format(p.time)}
+Pontos: ${p.points}
+Pontos/hora: ${rate}
+
+`
+
+})
+
+document.getElementById("reportText").innerText=txt
+document.getElementById("reportOverlay").style.display="flex"
+
+}
+
+function closeReport(){
+document.getElementById("reportOverlay").style.display="none"
+}
+
+function restartGame(){
+
+if(!confirm("Reiniciar partida?")) return
+
+let num=parseInt(document.getElementById("numPlayers").value)
+
+let data={
+numPlayers:num,
+names:[],
+colors:[]
+}
+
+let setups=document.querySelectorAll(".playerSetup")
+
+setups.forEach((s,i)=>{
+
+let name=document.getElementById("name"+i)?.value || players[i]?.name || ""
+let color=s.querySelector(".selectedColor")?.style.background || players[i]?.color
+
+data.names.push(name)
+data.colors.push(color)
+
+})
+
+localStorage.setItem("boardTimerSetup",JSON.stringify(data))
+
+location.reload()
+
+}
+
+function restoreSetup(){
+
+let saved=localStorage.getItem("boardTimerSetup")
+if(!saved) return
+
+let data=JSON.parse(saved)
+
+document.getElementById("numPlayers").value=data.numPlayers
+
+createColorSelectors()
+
+data.names.forEach((n,i)=>{
+
+let nameInput=document.getElementById("name"+i)
+if(nameInput) nameInput.value=n
+
+})
+
+let setups=document.querySelectorAll(".playerSetup")
+
+data.colors.forEach((c,i)=>{
+
+let container=setups[i]
+if(!container) return
+
+container.querySelectorAll(".colorChoice").forEach(el=>{
+
+if(el.style.background===c){
+
+container.querySelectorAll(".colorChoice").forEach(x=>x.classList.remove("selectedColor"))
+el.classList.add("selectedColor")
+
+}
+
+})
+
+})
+
+}
+
+function toggleFullscreen(){
+
+if(!document.fullscreenElement){
+document.documentElement.requestFullscreen()
+}else{
+document.exitFullscreen()
+}
+
+}
+
+</script>
+
+</body>
+</html>
